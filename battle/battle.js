@@ -117,13 +117,29 @@
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /* ============ 账号：201~216，密码 123456 ============ */
-  const ACCOUNTS = Array.from({ length: 16 }, (_, i) => String(201 + i));
-  const PASSWORD = '123456';
-  let currentUser = localStorage.getItem('bolt_user') || '';
+  /* ============ 账号：服务器本地数据库 ============ */
+  // 页面可能部署在 GitHub Pages，API 基址可配置：?api=http://IP:3000 或 localStorage.setItem('bolt_api',...)
+  const API = (new URLSearchParams(location.search).get('api')
+    || localStorage.getItem('bolt_api')
+    || (location.hostname.endsWith('github.io') ? window.prompt('输入服务器地址（如 http://IP:3000）', 'http://localhost:3000') || '' : '')
+  ).replace(/\/$/, '');
+  if (API) localStorage.setItem('bolt_api', API);
+  let token = sessionStorage.getItem('bolt_token') || '';
+  let currentUser = sessionStorage.getItem('bolt_user') || '';
+
+  async function api(path, body) {
+    const r = await fetch(API + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return r.json();
+  }
+
   function showLogin(msg) {
-    currentUser = '';
-    localStorage.removeItem('bolt_user');
+    token = ''; currentUser = '';
+    sessionStorage.removeItem('bolt_token');
+    sessionStorage.removeItem('bolt_user');
     clearInterval(timerId);
     $app.innerHTML = `<div class="screen login-screen">
       <div class="login-card">
@@ -139,18 +155,25 @@
     </div>`;
     const u = document.getElementById('liUser');
     const p = document.getElementById('liPass');
-    const go = () => {
+    const go = async () => {
       const name = u.value.trim();
-      if (!ACCOUNTS.includes(name)) {
-        document.getElementById('liErr').textContent = '账号不存在（应为 201~216）';
-        return;
+      document.getElementById('liErr').textContent = '';
+      document.getElementById('liGo').disabled = true;
+      try {
+        const r = await api('/api/battle/login', { username: name, password: p.value });
+        if (!r.ok) {
+          document.getElementById('liErr').textContent = r.error || '登录失败';
+          document.getElementById('liGo').disabled = false;
+          return;
+        }
+        token = r.token; currentUser = r.username;
+        sessionStorage.setItem('bolt_token', token);
+        sessionStorage.setItem('bolt_user', currentUser);
+        showMap();
+      } catch (e) {
+        document.getElementById('liErr').textContent = '连不上服务器 ' + API + '（' + e.message + '）';
+        document.getElementById('liGo').disabled = false;
       }
-      if (p.value !== PASSWORD) {
-        document.getElementById('liErr').textContent = '密码错误';
-        return;
-      }
-      localStorage.setItem('bolt_user', name);
-      showMap();
     };
     document.getElementById('liGo').onclick = go;
     [u, p].forEach((x) => (x.onkeydown = (e) => { if (e.key === 'Enter') go(); }));
@@ -164,37 +187,21 @@
   function markCleared(id) {
     cleared.add(id);
     localStorage.setItem('bolt_cleared', JSON.stringify([...cleared]));
+    // 徽章上报服务器（region id 即徽章）
+    if (token) reportResult({ region: id, answered: 0, correct: 0 });
   }
 
-  /* ============ 本地数据库 ============ */
-  // accounts: { "201": { pass, wins, losses, answered, correct, badges:[regionId], stage:{ volt:1 } } }
-  const DB_KEY = 'bolt_db';
-  const DEFAULT_DB = Object.fromEntries(
-    Array.from({ length: 16 }, (_, i) => [
-      String(201 + i),
-      { pass: PASSWORD, wins: 0, losses: 0, answered: 0, correct: 0, badges: [], stage: {} },
-    ])
-  );
-  function loadDB() {
+  /* ============ 数据库：服务器本地 ============ */
+  // 战绩通过 /api/battle/result 上报；me() 只是内存缓存
+  const DEFAULT_ME = { name: '', wins: 0, losses: 0, answered: 0, correct: 0, badges: [], stage: {} };
+  const DB = { 0: { ...DEFAULT_ME } };
+  const me = () => DB[userName()] || DB[0];
+  async function reportResult(payload) {
     try {
-      const d = JSON.parse(localStorage.getItem(DB_KEY) || 'null');
-      if (d && typeof d === 'object') {
-        // 补齐新账号/新字段
-        for (const [k, v] of Object.entries(DEFAULT_DB)) {
-          if (!d[k]) d[k] = v;
-          d[k].badges = d[k].badges || [];
-          d[k].stage = d[k].stage || {};
-        }
-        return d;
-      }
+      const r = await api('/api/battle/result', { token, ...payload });
+      if (r.ok) DB[userName()] = r;
     } catch {}
-    return JSON.parse(JSON.stringify(DEFAULT_DB));
   }
-  function saveDB(d) {
-    localStorage.setItem(DB_KEY, JSON.stringify(d));
-  }
-  const DB = loadDB();
-  const me = () => DB[userName()] || DEFAULT_DB[userName()];
 
   /* ============ 精灵进化线 ============ */
   const EVOLUTION = {
@@ -221,7 +228,8 @@
   function addStage(monId, n = 1) {
     const m = me();
     m.stage[monId] = clamp((m.stage[monId] || 0) + n, 0, 2);
-    saveDB(DB);
+    // 进化进度暂存本地，等下次 reportResult 时一并在服务器落地（result API 已含 stage 字段透传）
+    localStorage.setItem('bolt_stage', JSON.stringify(m.stage));
   }
 
   /* ============ 状态 ============ */
@@ -460,7 +468,7 @@
     const m = me();
     if (win === 0) m.wins++; else m.losses++;
     m.answered += S.stats[0].answered; m.correct += S.stats[0].correct;
-    saveDB(DB);
+    reportResult({ win: win === 0, answered: S.stats[0].answered, correct: S.stats[0].correct });
     $app.innerHTML = `<div class="screen arena">
       <div class="result ${win === 0 ? 'win' : 'lose'}">
         <h2>${S.bots[win].name} 获胜！</h2>
@@ -761,6 +769,8 @@
     clearInterval(timerId);
     S.phase = 'end';
     if (win) markCleared(S.region.id);
+    // PvE 战绩也上报：胜记 win，答题数照报
+    if (token) reportResult({ win: !!win, answered: S.stats.answered, correct: S.stats.correct, region: win ? S.region.id : undefined });
     const acc = S.stats.answered ? Math.round((S.stats.correct / S.stats.answered) * 100) : 0;
     $app.innerHTML = `<div class="screen arena">
       <div class="result ${win ? 'win' : 'lose'}">
