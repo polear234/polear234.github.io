@@ -133,6 +133,105 @@ a { color: inherit; text-decoration: none; }
 }
 .arena-setup h2 { font-size: 24px; margin-bottom: 4px; }
 .arena-setup .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+/* ---------- 竞技场模式选择 ---------- */
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.mode-card {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 16px;
+  padding: 24px 20px; text-align: center; cursor: pointer; transition: all .15s;
+}
+.mode-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+.mode-icon { font-size: 44px; margin-bottom: 10px; }
+.mode-card h3 { font-size: 18px; margin-bottom: 6px; }
+.mode-card p { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.mode-go { color: var(--accent); font-weight: 700; font-size: 13px; }
+
+/* ---------- 在线大厅 ---------- */
+.lobby-box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 22px; text-align: center; margin-bottom: 16px;
+}
+.lobby-box .btn.primary { width: auto; padding: 11px 34px; font-size: 15px; }
+.lobby-or { color: var(--muted); font-size: 12px; margin: 14px 0; }
+.lobby-join { display: flex; gap: 10px; justify-content: center; }
+.lobby-join input {
+  width: 140px; text-align: center; letter-spacing: 4px; font-size: 18px;
+  background: #0a1020; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--text); padding: 9px 12px; font-family: inherit;
+}
+.lobby-join input:focus { outline: none; border-color: var(--accent); }
+.rooms-title { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.room-item {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 11px 14px; margin-bottom: 8px; cursor: pointer;
+  color: var(--text); font-family: inherit; font-size: 14px;
+}
+.room-item:hover { border-color: var(--accent2); }
+.room-item b { color: var(--accent); font-family: "Cascadia Code", Consolas, monospace; letter-spacing: 2px; }
+.room-item span { color: var(--muted); font-size: 13px; }
+
+/* ---------- 房间座位 ---------- */
+.room-seats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.seat {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+  padding: 16px; text-align: center;
+}
+.seat.me { border-color: var(--accent); }
+.seat.empty { border-style: dashed; opacity: .7; }
+.seat-av { height: 110px; display: flex; align-items: center; justify-content: center; }
+.seat-av svg { height: 100%; width: auto; }
+.seat-av .q { font-size: 44px; color: var(--muted); }
+.seat b { display: block; font-size: 15px; margin-top: 8px; }
+.seat span { color: var(--muted); font-size: 12px; }
+.btn.danger:hover { border-color: #ff5b5b; color: #ff5b5b; }
+
+/* ---------- 同屏双人左右分栏 ---------- */
+.pvp-split { display: grid; grid-template-columns: 1fr 2px 1fr; gap: 0; align-items: stretch; }
+.pvp-divider { background: var(--line); }
+.pvp-side { padding: 0 14px; min-width: 0; }
+.pvp-side.active { opacity: 1; }
+.pvp-side.locked { opacity: .45; }
+.pvp-side-head {
+  font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--line);
+}
+.pvp-side[data-side="0"] .pvp-side-head { color: var(--accent2); }
+.pvp-side[data-side="1"] .pvp-side-head { color: #ff7b72; }
+.pvp-wait { color: var(--muted); font-size: 13px; padding: 30px 0; text-align: center; }
+.difficulty-pick.col, .skill-grid.col { flex-direction: column; }
+.difficulty-pick.col .diff-btn, .skill-grid.col .skill-btn { min-width: 0; width: 100%; }
+
+/* ---------- 邀请链接 ---------- */
+.invite-box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px; margin-bottom: 14px;
+}
+.invite-box label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.invite-row { display: flex; gap: 8px; }
+.invite-row input {
+  flex: 1; min-width: 0; background: #0a1020; border: 1px solid var(--line);
+  border-radius: 8px; color: var(--accent2); padding: 8px 12px; font-size: 13px;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+.invite-note { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+/* ---------- 大厅房间行 ---------- */
+.room-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 11px 14px; margin-bottom: 8px;
+}
+.room-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.room-info b { color: var(--accent); font-family: "Cascadia Code", Consolas, monospace; letter-spacing: 2px; }
+.room-info span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rooms-empty { color: var(--muted); text-align: center; font-size: 13px; padding: 18px; }
+.btn.sm { padding: 5px 14px; font-size: 12px; }
+
+/* ---------- 观战 ---------- */
+.spec-q { margin-top: 12px; }
+.opt.spec { cursor: default; opacity: .8; }
+.fighter.mine { border-color: var(--accent); }
 .map-foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 12px; }
 
 /* ---------- team pick ---------- */
@@ -264,4 +363,9 @@ a { color: inherit; text-decoration: none; }
   .map-stage { height: 88vw; max-height: none; }
   .bot-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
   .setup-grid { grid-template-columns: 1fr; }
+  .mode-grid { grid-template-columns: 1fr; }
+  .room-seats { grid-template-columns: 1fr; }
+  .pvp-split { grid-template-columns: 1fr; }
+  .pvp-divider { display: none; }
+  .pvp-side.locked { display: none; }
 }
