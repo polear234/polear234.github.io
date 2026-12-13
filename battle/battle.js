@@ -166,6 +166,64 @@
     localStorage.setItem('bolt_cleared', JSON.stringify([...cleared]));
   }
 
+  /* ============ 本地数据库 ============ */
+  // accounts: { "201": { pass, wins, losses, answered, correct, badges:[regionId], stage:{ volt:1 } } }
+  const DB_KEY = 'bolt_db';
+  const DEFAULT_DB = Object.fromEntries(
+    Array.from({ length: 16 }, (_, i) => [
+      String(201 + i),
+      { pass: PASSWORD, wins: 0, losses: 0, answered: 0, correct: 0, badges: [], stage: {} },
+    ])
+  );
+  function loadDB() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DB_KEY) || 'null');
+      if (d && typeof d === 'object') {
+        // 补齐新账号/新字段
+        for (const [k, v] of Object.entries(DEFAULT_DB)) {
+          if (!d[k]) d[k] = v;
+          d[k].badges = d[k].badges || [];
+          d[k].stage = d[k].stage || {};
+        }
+        return d;
+      }
+    } catch {}
+    return JSON.parse(JSON.stringify(DEFAULT_DB));
+  }
+  function saveDB(d) {
+    localStorage.setItem(DB_KEY, JSON.stringify(d));
+  }
+  const DB = loadDB();
+  const me = () => DB[userName()] || DEFAULT_DB[userName()];
+
+  /* ============ 精灵进化线 ============ */
+  const EVOLUTION = {
+    jienigui: { base: '杰尼龟', icon: '🐢', line: ['jienigui', 'kamigui', 'shuijiangui'] },
+    miaowazhongzi: { base: '妙蛙种子', icon: '🌱', line: ['miaowazhongzi', 'miaowacao', 'miaowahua'] },
+    xiaohuolong: { base: '小火龙', icon: '🔥', line: ['xiaohuolong', 'huokonglong', 'penhuolong'] },
+  };
+  const MON = {
+    jienigui: { name: '杰尼龟', icon: '🐢', hp: 100, skills: [{ name: '水枪', power: 16, cost: 1 }, { name: '泡沫光线', power: 20, cost: 2 }], ult: { name: '水炮', power: 40, cost: 4 } },
+    kamigui: { name: '卡咪龟', icon: '🐢', hp: 105, skills: [{ name: '水枪', power: 16, cost: 1 }, { name: '咬住', power: 20, cost: 2 }], ult: { name: '水炮', power: 40, cost: 4 } },
+    shuijiangui: { name: '水箭龟', icon: '🐢', hp: 110, skills: [{ name: '水枪', power: 16, cost: 1 }, { name: '水泡', power: 20, cost: 2 }], ult: { name: '加农水炮', power: 40, cost: 4 } },
+    miaowazhongzi: { name: '妙蛙种子', icon: '🌱', hp: 100, skills: [{ name: '撞击', power: 16, cost: 1 }, { name: '藤鞭', power: 20, cost: 2 }], ult: { name: '飞叶快刀', power: 40, cost: 4 } },
+    miaowacao: { name: '妙蛙草', icon: '🌿', hp: 105, skills: [{ name: '藤鞭', power: 16, cost: 1 }, { name: '飞叶快刀', power: 20, cost: 2 }], ult: { name: '日光束', power: 40, cost: 4 } },
+    miaowahua: { name: '妙蛙花', icon: '🌺', hp: 110, skills: [{ name: '污泥炸弹', power: 16, cost: 1 }, { name: '飞叶快刀', power: 20, cost: 2 }], ult: { name: '日光束', power: 40, cost: 4 } },
+    xiaohuolong: { name: '小火龙', icon: '🔥', hp: 95, skills: [{ name: '抓', power: 16, cost: 1 }, { name: '火花', power: 20, cost: 2 }], ult: { name: '喷射火焰', power: 40, cost: 4 } },
+    huokonglong: { name: '火恐龙', icon: '🐉', hp: 100, skills: [{ name: '火焰牙', power: 16, cost: 1 }, { name: '火花', power: 20, cost: 2 }], ult: { name: '喷射火焰', power: 40, cost: 4 } },
+    penhuolong: { name: '喷火龙', icon: '🐲', hp: 105, skills: [{ name: '火焰牙', power: 16, cost: 1 }, { name: '空气斩', power: 20, cost: 2 }], ult: { name: '热风', power: 40, cost: 4 } },
+  };
+  function monOf(id, stage) {
+    const line = EVOLUTION[id]?.line || [id];
+    const sid = line[clamp(stage || 0, 0, line.length - 1)];
+    return { ...MON[sid], id: sid, stage: clamp(stage || 0, 0, line.length - 1), line };
+  }
+  function addStage(monId, n = 1) {
+    const m = me();
+    m.stage[monId] = clamp((m.stage[monId] || 0) + n, 0, 2);
+    saveDB(DB);
+  }
+
   /* ============ 状态 ============ */
   let S = null;
   let timerId = 0;
@@ -180,6 +238,243 @@
     el.textContent = text;
   }
 
+  /* ============ 竞技场（本地双人对战） ============ */
+  function showArena() {
+    clearInterval(timerId);
+    $app.innerHTML = `<div class="screen arena-setup">
+      <h2>对战竞技场</h2>
+      <p class="sub">两名玩家在同一台设备轮流答题，答对攒能量、放技能攻击对方</p>
+      <div class="setup-grid">
+        <div class="fighter">
+          <h3>玩家 1（蓝方）</h3>
+          <div class="bot-grid" id="p1Pick">${BOTS.map((b, i) => botChip(b, i, 0)).join('')}</div>
+        </div>
+        <div class="fighter">
+          <h3>玩家 2（红方）</h3>
+          <div class="bot-grid" id="p2Pick">${BOTS.map((b, i) => botChip(b, i, 1)).join('')}</div>
+        </div>
+      </div>
+      <div class="pick-actions">
+        <button class="btn" data-act="map">← 返回地图</button>
+        <button class="btn primary" data-act="fight">开始对战！</button>
+      </div>
+    </div>`;
+    const sel = [0, 0];
+    $app.querySelectorAll('.bot-chip').forEach((c) =>
+      c.addEventListener('click', () => {
+        const p = Number(c.dataset.p), i = Number(c.dataset.i);
+        sel[p] = i;
+        $app.querySelectorAll(`.bot-chip[data-p="${p}"]`).forEach((x) => x.classList.toggle('sel', x === c));
+      })
+    );
+    $app.querySelector('[data-act=map]').addEventListener('click', showMap);
+    $app.querySelector('[data-act=fight]').addEventListener('click', () => startPvp(BOTS[sel[0]], BOTS[sel[1]]));
+  }
+  function botChip(b, i, p) {
+    return `<div class="bot-card bot-chip ${i === 0 ? 'sel' : ''}" data-i="${i}" data-p="${p}">
+      <div class="face">${b.icon}</div>
+      <h3>${h(b.name)}</h3>
+      <p class="el">${h(b.element)}系</p>
+      <p class="st">血量 <b>${b.hp}</b></p>
+    </div>`;
+  }
+
+  function startPvp(bot1, bot2) {
+    S = {
+      pvp: true,
+      bots: [bot1, bot2],
+      hp: [bot1.hp, bot2.hp],
+      max: [bot1.hp, bot2.hp],
+      energy: [0, 0],
+      turn: 0,
+      round: 1,
+      stats: [ { answered: 0, correct: 0 }, { answered: 0, correct: 0 } ],
+      phase: 'difficulty',
+    };
+    renderPvp();
+    setStatus(`第 1 回合 · ${bot1.name}（蓝方）先手：选难度答题`, 'info');
+    renderPvpDifficulty();
+  }
+
+  function renderPvp() {
+    const [b1, b2] = S.bots;
+    $app.innerHTML = `<div class="screen arena">
+      <div class="arena-head">
+        <h2>对战竞技场 · 第 ${S.round} 回合</h2>
+        <span class="diff">双人对战</span>
+      </div>
+      <div class="status info"></div>
+      <div class="stage">
+        <div class="fighter" id="f0">
+          <div class="avatar">${b1.icon}</div>
+          <h3>${h(b1.name)} <span class="side">蓝方</span></h3>
+          <p class="hpnum"><span id="hp0">${S.hp[0]}</span> / ${S.max[0]}</p>
+          <div class="hp-bar"><i id="hpBar0" style="width:100%"></i></div>
+          <div class="energy-row" id="e0">${'<i></i>'.repeat(MAX_ENERGY)}</div>
+          <p class="energy-label">能量 <span id="en0">0</span>/${MAX_ENERGY}</p>
+        </div>
+        <div class="fighter" id="f1">
+          <div class="avatar">${b2.icon}</div>
+          <h3>${h(b2.name)} <span class="side">红方</span></h3>
+          <p class="hpnum"><span id="hp1">${S.hp[1]}</span> / ${S.max[1]}</p>
+          <div class="hp-bar boss"><i id="hpBar1" style="width:100%"></i></div>
+          <div class="energy-row" id="e1">${'<i></i>'.repeat(MAX_ENERGY)}</div>
+          <p class="energy-label">能量 <span id="en1">0</span>/${MAX_ENERGY}</p>
+        </div>
+      </div>
+      <div class="phase" id="phase"></div>
+    </div>`;
+  }
+
+  function pvpHud() {
+    for (const i of [0, 1]) {
+      document.getElementById('hp' + i).textContent = Math.max(0, S.hp[i]);
+      document.getElementById('hpBar' + i).style.width = Math.max(0, (S.hp[i] / S.max[i]) * 100) + '%';
+      document.getElementById('en' + i).textContent = S.energy[i];
+      [...document.getElementById('e' + i).children].forEach((el, idx) =>
+        el.classList.toggle('on', idx < S.energy[i])
+      );
+    }
+  }
+
+  function renderPvpDifficulty() {
+    S.phase = 'difficulty';
+    const who = S.bots[S.turn];
+    document.getElementById('phase').innerHTML = `<h3>轮到 ${h(who.name)}${S.turn === 0 ? '（蓝方）' : '（红方）'} · 选难度</h3>
+      <div class="difficulty-pick">
+        <button class="diff-btn" data-d="1"><b>简单</b><small>答对 +1 能量</small></button>
+        <button class="diff-btn" data-d="2"><b>中等</b><small>答对 +2 能量</small></button>
+        <button class="diff-btn" data-d="3"><b>困难</b><small>答对 +3 能量</small></button>
+      </div>`;
+    document.querySelectorAll('#phase .diff-btn').forEach((b) =>
+      b.addEventListener('click', () => pvpAsk(Number(b.dataset.d)))
+    );
+  }
+
+  function pvpAsk(d) {
+    const pool = QUESTIONS.filter((q) => q.d === d);
+    const q = pick(pool);
+    S.phase = 'question';
+    S.stats[S.turn].answered++;
+    const who = S.bots[S.turn];
+    document.getElementById('phase').innerHTML = `<h3>${h(who.name)} · 难度 ${d} · 答对 +${d} 能量</h3>
+      <div class="timer-bar"><i id="qTimer" style="width:100%"></i></div>
+      <p class="q-stem">${h(q.q)}</p>
+      <div class="opts">
+        ${q.o.map((o, i) => `<button class="opt" data-i="${i}">${String.fromCharCode(65 + i)}. ${h(o)}</button>`).join('')}
+      </div>
+      <p class="explain" id="qExplain"></p>`;
+    let remain = 25;
+    const bar = document.getElementById('qTimer');
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      remain--;
+      if (bar) bar.style.width = (remain / 25) * 100 + '%';
+      if (remain <= 0) { clearInterval(timerId); pvpResolve(false, q, true); }
+    }, 1000);
+    document.querySelectorAll('#phase .opt').forEach((b) =>
+      b.addEventListener('click', () => {
+        clearInterval(timerId);
+        const ok = Number(b.dataset.i) === q.a;
+        document.querySelectorAll('#phase .opt').forEach((x) => {
+          x.disabled = true;
+          if (Number(x.dataset.i) === q.a) x.classList.add('right');
+          else if (x === b && !ok) x.classList.add('wrong');
+        });
+        pvpResolve(ok, q, false);
+      })
+    );
+  }
+
+  function pvpResolve(ok, q, timeout) {
+    const me_ = S.turn;
+    const explain = document.getElementById('qExplain');
+    if (explain) explain.innerHTML = `<b>${timeout ? '超时' : ok ? '回答正确！' : '回答错误'}</b> ${h(q.e)}`;
+    const opp = 1 - me_;
+    if (ok) {
+      S.stats[me_].correct++;
+      S.energy[me_] = Math.min(MAX_ENERGY, S.energy[me_] + q.d);
+      pvpHud();
+      setStatus(`答对 +${q.d} 能量，选择技能攻击对手`, 'good');
+      setTimeout(pvpSkills, 900);
+    } else {
+      // 答错：对手 +1 能量（参考站规则：答错则对手 +1）
+      S.energy[opp] = Math.min(MAX_ENERGY, S.energy[opp] + 1);
+      pvpHud();
+      setStatus(`答错/超时，对手 +1 能量`, 'bad');
+      setTimeout(() => { S.turn = opp; S.round++; renderPvp(); pvpHud(); renderPvpDifficulty(); }, 1200);
+    }
+  }
+
+  function pvpSkills() {
+    if (S.hp[0] <= 0 || S.hp[1] <= 0) return endPvp();
+    S.phase = 'skill';
+    const who = S.bots[S.turn];
+    const e = S.energy[S.turn];
+    document.getElementById('phase').innerHTML = `<h3>能量 ${e} · ${h(who.name)} 选技能</h3>
+      <div class="skill-grid">
+        ${who.skills.map((s, i) => `<button class="skill-btn" data-i="${i}" ${e < s.cost ? 'disabled' : ''}>
+          <b>${h(s.name)}</b><small>威力 <span class="pw">${s.power}</span> · <span class="cost">${s.cost} 能量</span></small>
+        </button>`).join('')}
+        ${who.ult && e >= who.ult.cost ? `<button class="skill-btn" data-i="ult"><b>${h(who.ult.name)}（终结技）</b><small>威力 <span class="pw">${who.ult.power}</span> · <span class="cost">${who.ult.cost} 能量</span></small></button>` : ''}
+        <button class="skill-btn" data-i="skip"><b>跳过（攒能量）</b><small>本回合不攻击，轮到对手</small></button>
+      </div>`;
+    document.querySelectorAll('#phase .skill-btn').forEach((b) =>
+      b.addEventListener('click', () => {
+        const i = b.dataset.i;
+        if (i === 'skip') { S.turn = 1 - S.turn; S.round++; renderPvp(); pvpHud(); renderPvpDifficulty(); return; }
+        const skill = i === 'ult' ? who.ult : who.skills[Number(i)];
+        pvpUseSkill(skill);
+      })
+    );
+  }
+
+  async function pvpUseSkill(skill) {
+    S.phase = 'busy';
+    const atk = S.turn, def = 1 - S.turn;
+    S.energy[atk] -= skill.cost;
+    pvpHud();
+    document.getElementById('phase').innerHTML = `<h3>释放 ${h(skill.name)}</h3>`;
+    const dmg = skill.power + randInt(-3, 3);
+    S.hp[def] = Math.max(0, S.hp[def] - dmg);
+    const f = document.getElementById('f' + def);
+    if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+    floatDmg(def === 0 ? 'player' : 'boss', '-' + dmg);
+    pvpHud();
+    setStatus(`${S.bots[atk].name} 使用 ${skill.name}，对 ${S.bots[def].name} 造成 ${dmg} 伤害`, atk === 0 ? 'good' : 'bad');
+    await sleep(1000);
+    if (S.hp[def] <= 0) return endPvp();
+    S.turn = def;
+    S.round++;
+    renderPvp();
+    pvpHud();
+    renderPvpDifficulty();
+  }
+
+  function endPvp() {
+    clearInterval(timerId);
+    S.phase = 'end';
+    const win = S.hp[0] > 0 && S.hp[1] <= 0 ? 0 : 1;
+    const acc = (i) => S.stats[i].answered ? Math.round((S.stats[i].correct / S.stats[i].answered) * 100) : 0;
+    // 本地数据库记战绩
+    const m = me();
+    if (win === 0) m.wins++; else m.losses++;
+    m.answered += S.stats[0].answered; m.correct += S.stats[0].correct;
+    saveDB(DB);
+    $app.innerHTML = `<div class="screen arena">
+      <div class="result ${win === 0 ? 'win' : 'lose'}">
+        <h2>${S.bots[win].name} 获胜！</h2>
+        <p>蓝方 ${S.stats[0].correct}/${S.stats[0].answered}（${acc(0)}%） · 红方 ${S.stats[1].correct}/${S.stats[1].answered}（${acc(1)}%）</p>
+        <div class="result-actions">
+          <button class="btn" data-act="map">返回地图</button>
+          <button class="btn primary" data-act="again">再来一局</button>
+        </div>
+      </div>
+    </div>`;
+    $app.querySelector('[data-act=map]').addEventListener('click', showMap);
+    $app.querySelector('[data-act=again]').addEventListener('click', showArena);
+  }
+
   /* ============ 屏幕一：地图 ============ */
   function showMap() {
     S = null;
@@ -192,7 +487,12 @@
       </div>
       <div class="map-stage">
         <div class="map-grid"></div>
-        ${REGIONS.map((r) => `<div class="region ${cleared.has(r.id) ? 'cleared' : ''}" data-id="${r.id}" style="left:${r.x}%;top:${r.y}%">
+      <div class="region arena-entry" style="left:50%;top:78%" data-id="__arena">
+        <div class="dot">⚔️</div>
+        <span class="name">对战竞技场</span>
+        <span class="tag">双人对战</span>
+      </div>
+      ${REGIONS.map((r) => `<div class="region ${cleared.has(r.id) ? 'cleared' : ''}" data-id="${r.id}" style="left:${r.x}%;top:${r.y}%">
           <div class="dot">${r.icon}</div>
           <span class="name">${h(r.name)}</span>
           <span class="tag">${cleared.has(r.id) ? '✓ 已通关' : h(r.hint)}</span>
@@ -201,7 +501,10 @@
       <p class="map-foot">答题攒能量，能量够就能释放技能。答错不扣血，但 Boss 会立刻反击。</p>
     </div>`;
     $app.querySelectorAll('.region').forEach((el) => {
-      el.addEventListener('click', () => showPick(el.dataset.id));
+      el.addEventListener('click', () => {
+        if (el.dataset.id === '__arena') showArena();
+        else showPick(el.dataset.id);
+      });
     });
     document.getElementById('logout').addEventListener('click', (e) => { e.preventDefault(); logout(); });
   }
