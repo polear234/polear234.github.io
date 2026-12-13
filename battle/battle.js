@@ -204,8 +204,16 @@
   /* ============ 在线对战 ============ */
   let ON = null; // { code, room, pollId, lastKey }
 
+  /** 只停轮询，不销毁 ON（enterRoom 之后还要用） */
+  function stopPolling() {
+    if (ON && ON.pollId) {
+      clearInterval(ON.pollId);
+      ON.pollId = 0;
+    }
+  }
+  /** 停轮询并退出房间状态 */
   function stopOnline() {
-    if (ON && ON.pollId) clearInterval(ON.pollId);
+    stopPolling();
     ON = null;
   }
 
@@ -321,7 +329,7 @@
 
   function enterRoom() {
     clearInterval(roomListTimer);
-    stopOnline();
+    stopPolling();
     ON.pollId = setInterval(pollRoom, 1200);
     renderRoom();
   }
