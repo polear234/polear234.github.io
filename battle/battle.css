@@ -98,6 +98,8 @@ a { color: inherit; text-decoration: none; }
     linear-gradient(90deg, rgba(91, 157, 255, .07) 1px, transparent 1px);
   background-size: 40px 40px;
 }
+.map-bg { position: absolute; inset: 0; z-index: 0; }
+.map-bg svg { width: 100%; height: 100%; display: block; }
 .region {
   position: absolute; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -146,6 +148,7 @@ a { color: inherit; text-decoration: none; }
 .bot-card:hover { border-color: var(--accent2); transform: translateY(-2px); }
 .bot-card.sel { border-color: var(--accent); box-shadow: 0 0 24px rgba(255, 212, 71, .25); }
 .bot-card .face { font-size: 44px; margin-bottom: 8px; }
+.bot-card .face svg { width: 100%; max-width: 130px; height: auto; display: block; margin: 0 auto 6px; }
 .bot-card h3 { font-size: 15px; }
 .bot-card .el { font-size: 11px; color: var(--accent2); margin: 2px 0 8px; }
 .bot-card .st { font-size: 11px; color: var(--muted); }
@@ -173,6 +176,7 @@ a { color: inherit; text-decoration: none; }
 }
 .fighter { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: center; }
 .fighter .avatar { height: 110px; font-size: 64px; display: flex; align-items: center; justify-content: center; }
+.fighter .avatar svg { height: 100%; width: auto; max-width: 100%; display: block; }
 .fighter.shake { animation: shake .4s; }
 .fighter.flash-win { animation: glow 1s; }
 @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }

@@ -5,36 +5,27 @@
   'use strict';
   const $app = document.getElementById('app');
   const MAX_ENERGY = 10;
+  const SP = window.BOLT_SPRITES;
+  const MAP = window.BOLT_MAP;
 
   /* ============ 数据 ============ */
+  // 地区坐标对应世界地图（viewBox 1000x500）上的位置
   const REGIONS = [
-    { id: 'binary-land', name: '二进制王国', x: 18, y: 38, icon: '💡', boss: 'overflow-worm', hint: '数据与编码' },
-    { id: 'algo-peak', name: '算法高峰', x: 42, y: 26, icon: '📊', boss: 'bubble-ghost', hint: '算法与程序' },
-    { id: 'net-sea', name: '网络之海', x: 68, y: 44, icon: '🌐', boss: 'packet-shark', hint: '信息系统与网络' },
-    { id: 'cryptic-cave', name: '密文洞穴', x: 84, y: 62, icon: '🔑', boss: 'cipher-slime', hint: '信息安全' },
+    { id: 'binary-land', name: '二进制王国', x: 17, y: 26, icon: '💡', boss: 'overflow-worm', hint: '数据与编码' },
+    { id: 'algo-peak', name: '算法高峰', x: 49, y: 20, icon: '📊', boss: 'bubble-ghost', hint: '算法与程序' },
+    { id: 'net-sea', name: '网络之海', x: 68, y: 34, icon: '🌐', boss: 'packet-shark', hint: '信息系统与网络' },
+    { id: 'cryptic-cave', name: '密文洞穴', x: 82, y: 60, icon: '🔑', boss: 'cipher-slime', hint: '信息安全' },
   ];
 
   const BOSSES = {
-    'overflow-worm': { name: '溢出虫', icon: '🐛', hp: 80, atk: [8, 14], desc: '8 位装不下的数，它全吞。' },
-    'bubble-ghost': { name: '冒泡泡幽灵', icon: '👻', hp: 100, atk: [10, 16], desc: '比较次数多到冒泡。' },
-    'packet-shark': { name: '丢包鲨', icon: '🦈', hp: 120, atk: [12, 18], desc: '专吃没加校验的分组。' },
-    'cipher-slime': { name: '密文史莱姆', icon: '🟣', hp: 140, atk: [14, 20], desc: '把明文搅成一团。' },
+    'overflow-worm': { name: '溢出虫', kind: 'worm', hp: 80, atk: [8, 14], desc: '8 位装不下的数，它全吞。' },
+    'bubble-ghost': { name: '冒泡泡幽灵', kind: 'ghost', hp: 100, atk: [10, 16], desc: '比较次数多到冒泡。' },
+    'packet-shark': { name: '丢包鲨', kind: 'shark', hp: 120, atk: [12, 18], desc: '专吃没加校验的分组。' },
+    'cipher-slime': { name: '密文史莱姆', kind: 'slime', hp: 140, atk: [14, 20], desc: '把明文搅成一团。' },
   };
 
-  const BOTS = [
-    { id: 'volt', name: '伏特喵', icon: '🐱', element: '电', hp: 100, skills: [
-      { name: '电击', power: 14, cost: 1 }, { name: '十万伏特', power: 24, cost: 2 }, { name: '雷暴', power: 40, cost: 4 }] },
-    { id: 'byte', name: '字节鼠', icon: '🐭', element: '数据', hp: 110, skills: [
-      { name: '位翻转', power: 12, cost: 1 }, { name: '溢出打击', power: 22, cost: 2 }, { name: '哈希冲击', power: 38, cost: 4 }] },
-    { id: 'loop', name: '循环兔', icon: '🐰', element: '算法', hp: 95, skills: [
-      { name: '迭代', power: 15, cost: 1 }, { name: '递归', power: 25, cost: 2 }, { name: '死循环', power: 44, cost: 4 }] },
-    { id: 'pixel', name: '像素鸟', icon: '🐦', element: '多媒体', hp: 90, skills: [
-      { name: '抖动', power: 13, cost: 1 }, { name: '马赛克', power: 23, cost: 2 }, { name: '色深爆裂', power: 42, cost: 4 }] },
-    { id: 'shield', name: '防火墙龟', icon: '🐢', element: '安全', hp: 130, skills: [
-      { name: '端口拦截', power: 11, cost: 1 }, { name: '包过滤', power: 20, cost: 2 }, { name: '全量丢弃', power: 36, cost: 4 }] },
-    { id: 'spark', name: '火花狐', icon: '🦊', element: 'AI', hp: 105, skills: [
-      { name: '向量点积', power: 14, cost: 1 }, { name: '梯度下降', power: 24, cost: 2 }, { name: '注意力集中', power: 46, cost: 4 }] },
-  ];
+  // 精灵由 sprites.js 生成（原创 SVG）。stage 0/1/2 = 三个进化阶段。
+  const BOTS = SP.ids.map((id) => SP.mon(id, 0));
 
   // 题库：d = 难度 1/2/3，答对 +d 能量
   const QUESTIONS = [
@@ -236,7 +227,7 @@
   let S = null;
   let timerId = 0;
   function userName() {
-    return currentUser || localStorage.getItem('bolt_user') || '';
+    return currentUser || sessionStorage.getItem('bolt_user') || '';
   }
 
   function setStatus(text, kind) {
@@ -280,7 +271,7 @@
   }
   function botChip(b, i, p) {
     return `<div class="bot-card bot-chip ${i === 0 ? 'sel' : ''}" data-i="${i}" data-p="${p}">
-      <div class="face">${b.icon}</div>
+      <div class="face">${b.svg}</div>
       <h3>${h(b.name)}</h3>
       <p class="el">${h(b.element)}系</p>
       <p class="st">血量 <b>${b.hp}</b></p>
@@ -314,7 +305,7 @@
       <div class="status info"></div>
       <div class="stage">
         <div class="fighter" id="f0">
-          <div class="avatar">${b1.icon}</div>
+          <div class="avatar">${b1.svg}</div>
           <h3>${h(b1.name)} <span class="side">蓝方</span></h3>
           <p class="hpnum"><span id="hp0">${S.hp[0]}</span> / ${S.max[0]}</p>
           <div class="hp-bar"><i id="hpBar0" style="width:100%"></i></div>
@@ -322,7 +313,7 @@
           <p class="energy-label">能量 <span id="en0">0</span>/${MAX_ENERGY}</p>
         </div>
         <div class="fighter" id="f1">
-          <div class="avatar">${b2.icon}</div>
+          <div class="avatar">${b2.svg}</div>
           <h3>${h(b2.name)} <span class="side">红方</span></h3>
           <p class="hpnum"><span id="hp1">${S.hp[1]}</span> / ${S.max[1]}</p>
           <div class="hp-bar boss"><i id="hpBar1" style="width:100%"></i></div>
@@ -494,7 +485,7 @@
         <p class="sub">选择地区，挑战盘踞在那里的 Bug</p>
       </div>
       <div class="map-stage">
-        <div class="map-grid"></div>
+        <div class="map-bg">${MAP.mapSvg({ showLabels: true })}</div>
       <div class="region arena-entry" style="left:50%;top:78%" data-id="__arena">
         <div class="dot">⚔️</div>
         <span class="name">对战竞技场</span>
@@ -527,7 +518,7 @@
       <p class="sub">${h(boss.desc)} 血量 ${boss.hp} · 选择你的精灵</p>
       <div class="bot-grid">
         ${BOTS.map((b, i) => `<div class="bot-card ${i === 0 ? 'sel' : ''}" data-i="${i}">
-          <div class="face">${b.icon}</div>
+          <div class="face">${b.svg}</div>
           <h3>${h(b.name)}</h3>
           <p class="el">${h(b.element)}系</p>
           <p class="st">血量 <b>${b.hp}</b> · 技能 ${b.skills.map((s) => s.power).join('/')}</p>
@@ -575,7 +566,7 @@
       <div class="status info"></div>
       <div class="stage">
         <div class="fighter" id="fPlayer">
-          <div class="avatar">${S.bot.icon}</div>
+          <div class="avatar">${S.bot.svg}</div>
           <h3>${h(S.bot.name)}</h3>
           <p class="hpnum"><span id="pHpNum">${S.pHp}</span> / ${S.pMax}</p>
           <div class="hp-bar"><i id="pHpBar" style="width:100%"></i></div>
@@ -583,7 +574,7 @@
           <p class="energy-label">能量 <span id="pEnergyNum">0</span> / ${MAX_ENERGY}</p>
         </div>
         <div class="fighter" id="fBoss">
-          <div class="avatar">${S.boss.icon}</div>
+          <div class="avatar">${SP.boss(S.boss.kind)}</div>
           <h3>${h(S.boss.name)}</h3>
           <p class="hpnum"><span id="bHpNum">${S.bHp}</span> / ${S.bMax}</p>
           <div class="hp-bar boss"><i id="bHpBar" style="width:100%"></i></div>
