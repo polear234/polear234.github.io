@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick start | Chronospp Docs</title>
+<meta name="description" content="Learn how to install Chronospp, run your first script, and use core language features such as variables, closures, classes, transactions, and modules.">
+<meta name="keywords" content="Chronospp tutorial, quick start, install, script, language basics, closures, classes, modules, transaction">
+<link rel="canonical" href="https://polear234.github.io/doc/guide">
+<link rel="stylesheet" href="/doc/assets/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <a class="brand" href="/doc/">Chronospp <span>Docs</span></a>
+  <div class="nav-links">
+    <a href="/doc/guide/">Guide</a>
+    <a href="/doc/packages/">Packages</a>
+    <a href="/doc/aot/">AOT</a>
+    <a href="/doc/cbe/">Native</a>
+    <a href="/chronospp/">Download</a>
+    <a href="https://github.com/polear234/chronospp">GitHub</a>
+    <div class="search-box"><input id="doc-search" type="search" placeholder="Search docs..." autocomplete="off"><div id="search-results"></div></div>
+  </div>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+<h4>Getting started</h4>
+<a href="/doc/" class="">Introduction</a>
+<a href="/doc/guide/" class="active">Quick start</a>
+<h4>Language</h4>
+<a href="/doc/guide/#language">Language basics</a>
+<a href="/doc/packages/" class="">Modules &amp; packages</a>
+<h4>Compilers</h4>
+<a href="/doc/aot/" class="">AOT compiler</a>
+<a href="/doc/cbe/" class="">Native compiler</a>
+<h4>Reference</h4>
+<a href="/doc/cli/" class="">CLI reference</a>
+<a href="/doc/changelog/" class="">Changelog</a>
+<h4>Links</h4>
+<a href="/chronospp/">Download</a>
+<a href="https://github.com/polear234/chronospp">GitHub repository</a>
+<a href="https://github.com/polear234/chronospp-packages">Package repository</a>
+  </aside>
+  <main class="content">
+<h1>Quick start</h1>
+<p>Chronospp (also called Chronos) is a lightweight scripting language with variables, closures, classes, modules, error handling, transactional rollback, and native compilation.</p>
+<h2>Install</h2>
+<p>Download prebuilt binaries from the <a href="/chronospp/">download page</a>, or build from source:</p>
+<pre><code>go build -o chpp .
+go build -o chmm ./cmd/chmm</code></pre>
+<p>Both <code>chpp</code> and <code>chmm</code> default to English. Set <code>CHPP_LANG=zh</code> to use the Chinese interface for <code>chpp</code>.</p>
+<h2>Your first script</h2>
+<pre><code>// hello.chpp
+let name = "Chronospp"
+print("Hello, " + name)</code></pre>
+<pre><code>chpp run hello.chpp
+chpp build hello.chpp -o hello
+chpp aot hello.chpp -o hello-aot
+chpp cbe hello.chpp -o hello-native</code></pre>
+<h2 id="language">Language basics</h2>
+<h3>Variables and control flow</h3>
+<pre><code>let x = 1
+let nums = [1, 2, 3]
+for n in nums {
+    if n &gt; 1 { print(n) }
+}
+while x &lt; 3 { x = x + 1 }</code></pre>
+<h3>Functions and closures</h3>
+<pre><code>fn add(a, b) { return a + b }
+let double = fn(x) { return x * 2 }
+print(add(1, 2), double(4))</code></pre>
+<h3>Classes and errors</h3>
+<pre><code>class Box {
+    v = 1
+    fn get() { return this.v }
+}
+try {
+    throw "boom"
+} catch (e) {
+    print("caught:", e)
+}</code></pre>
+<h3>Transaction rollback</h3>
+<pre><code>let value = 1
+try {
+    transaction {
+        value = 2
+        throw "rollback"
+    }
+} catch (e) {
+    print(value) // 1
+}</code></pre>
+<h2>Modules</h2>
+<pre><code>import "math"
+import "string" as s
+print(math.sqrt(9), s.capitalize("chronos"))</code></pre>
+<p>Built-in modules include <code>math</code>, <code>json</code>, <code>fs</code>, <code>os</code>, <code>crypto</code>, <code>stream</code>, and <code>test</code>. Third-party packages installed with <code>chmm</code> can be imported by their <code>import</code> name. See <a href="/doc/packages/">Modules &amp; packages</a>.</p>
+<h2>Native compilation</h2>
+<p>Choose <a href="/doc/aot/">AOT</a> for cross-target builds via Go, or <a href="/doc/cbe/">the native compiler</a> for a direct native executable with no Go toolchain.</p>
+    <footer>Chronospp is an open-source scripting language. <a href="https://github.com/polear234/chronospp">Source on GitHub</a> · <a href="/doc/sitemap.xml">Sitemap</a></footer>
+  </main>
+</div>
+<script src="/doc/assets/search.js"></script>
+</body>
+</html>

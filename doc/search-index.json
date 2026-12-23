@@ -1,0 +1,10 @@
+[
+  {"title":"Chronospp Documentation","url":"/doc/","keywords":"home documentation overview chronospp","summary":"Official documentation home for Chronospp"},
+  {"title":"Quick start","url":"/doc/guide/","keywords":"install run script language basics variables functions closures classes transaction modules","summary":"Install Chronospp and learn the core language"},
+  {"title":"Modules & packages","url":"/doc/packages/","keywords":"chmm package manager .chm chm.json name import requires dependencies chronospp-packages install remove update","summary":"Package manager chmm, .chm format, chm.json, and package repository"},
+  {"title":"AOT compiler","url":"/doc/aot/","keywords":"chpp aot target cross compile linux windows darwin android amd64 arm64 386 go toolchain emit-go","summary":"Transpile to Go and build native executables with cross-target support"},
+  {"title":"Native compiler","url":"/doc/cbe/","keywords":"chpp cbe native compiler TinyCC target host no go toolchain backend","summary":"Compile directly to a native executable without Go"},
+  {"title":"CLI reference","url":"/doc/cli/","keywords":"cli commands chpp chmm target language CHPP_LANG CHMM_PACKAGES_DIR CHMM_REPO","summary":"Commands, target flags, language settings, and environment variables"},
+  {"title":"Changelog","url":"/doc/changelog/","keywords":"changelog releases updates chmm target native compiler","summary":"Recent features and release notes"},
+  {"title":"Download Chronospp","url":"/chronospp/","keywords":"download release windows linux macos android","summary":"Download prebuilt Chronospp binaries"}
+]

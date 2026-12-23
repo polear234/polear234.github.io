@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AOT compiler | Chronospp Docs</title>
+<meta name="description" content="Use chpp aot to transpile to Go and build native executables, including cross-target builds with --target.">
+<meta name="keywords" content="chpp aot, AOT, target, cross compile, linux, windows, darwin, android, Go toolchain, emit-go">
+<link rel="canonical" href="https://polear234.github.io/doc/aot">
+<link rel="stylesheet" href="/doc/assets/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <a class="brand" href="/doc/">Chronospp <span>Docs</span></a>
+  <div class="nav-links">
+    <a href="/doc/guide/">Guide</a>
+    <a href="/doc/packages/">Packages</a>
+    <a href="/doc/aot/">AOT</a>
+    <a href="/doc/cbe/">Native</a>
+    <a href="/chronospp/">Download</a>
+    <a href="https://github.com/polear234/chronospp">GitHub</a>
+    <div class="search-box"><input id="doc-search" type="search" placeholder="Search docs..." autocomplete="off"><div id="search-results"></div></div>
+  </div>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+<h4>Getting started</h4>
+<a href="/doc/" class="">Introduction</a>
+<a href="/doc/guide/" class="">Quick start</a>
+<h4>Language</h4>
+<a href="/doc/guide/#language">Language basics</a>
+<a href="/doc/packages/" class="">Modules &amp; packages</a>
+<h4>Compilers</h4>
+<a href="/doc/aot/" class="active">AOT compiler</a>
+<a href="/doc/cbe/" class="">Native compiler</a>
+<h4>Reference</h4>
+<a href="/doc/cli/" class="">CLI reference</a>
+<a href="/doc/changelog/" class="">Changelog</a>
+<h4>Links</h4>
+<a href="/chronospp/">Download</a>
+<a href="https://github.com/polear234/chronospp">GitHub repository</a>
+<a href="https://github.com/polear234/chronospp-packages">Package repository</a>
+  </aside>
+  <main class="content">
+<h1>AOT compiler</h1>
+<p><code>chpp aot</code> transpiles a Chronospp script into Go and builds a native executable using the Go toolchain.</p>
+<h2>Usage</h2>
+<pre><code>chpp aot hello.chpp -o hello
+chpp aot hello.chpp --target linux/amd64 -o hello-linux
+chpp aot hello.chpp --target windows arm64 -o hello.exe
+chpp aot hello.chpp --emit-go hello.go</code></pre>
+<h2>Options</h2>
+<table>
+<tr><th>Option</th><th>Description</th></tr>
+<tr><td><code>-o, --output &lt;file&gt;</code></td><td>Output executable path (default: script name; .exe added for windows targets).</td></tr>
+<tr><td><code>--emit-go &lt;file&gt;</code></td><td>Also write the generated Go source.</td></tr>
+<tr><td><code>--target, -t &lt;os&gt; [arch]</code></td><td>Cross-compile target: <code>linux</code>, <code>windows</code>, <code>darwin</code>, or <code>android</code>; architecture <code>amd64</code>, <code>arm64</code>, or <code>386</code> (386 on linux/windows). Also accepts <code>os/arch</code> and <code>os-arch</code>.</td></tr>
+<tr><td><code>--no-download</code></td><td>Do not download the managed Go toolchain automatically.</td></tr>
+</table>
+<h2>Go toolchain</h2>
+<p>The Go toolchain is looked up in this order: <code>CHPP_GO</code>, managed cache <code>~/.chronos/toolchains/</code>, system Go, then an automatic verified download (can be disabled with <code>--no-download</code>).</p>
+<h2>Supported language features</h2>
+<p>AOT supports a large subset of Chronospp, including classes and inheritance, generics, closures, modules, exceptions, transactions, stream/test modules, concurrency with <code>start()</code>, package imports, and the <code>process</code>/<code>ffi</code>/<code>requests</code>/<code>server</code>/<code>ui</code> modules. See the full status in <a href="https://github.com/polear234/chronospp/blob/master/docs/AOT.md">docs/AOT.md</a> and <a href="https://github.com/polear234/chronospp/blob/master/docs/AOT_PARITY.md">docs/AOT_PARITY.md</a>.</p>
+<div class="note">Compilation output reports <code>Compilation complete</code>. The produced executable needs no chpp interpreter at runtime.</div>
+    <footer>Chronospp is an open-source scripting language. <a href="https://github.com/polear234/chronospp">Source on GitHub</a> · <a href="/doc/sitemap.xml">Sitemap</a></footer>
+  </main>
+</div>
+<script src="/doc/assets/search.js"></script>
+</body>
+</html>

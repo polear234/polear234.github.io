@@ -1,55 +1,38 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chronospp — 一门能回退时间的编程语言</title>
-<meta name="description" content="Chronospp：变量记住自己的历史，事务自动回滚，时间点快照。用 Go 实现的轻量脚本语言。">
-<link rel="canonical" href="https://polear234.github.io/chronospp/">
-
-<!-- 立刻跳转，不留白屏 -->
-<meta http-equiv="refresh" content="0; url=https://polear234.github.io/chronospp/">
-
-<style>
-  :root {
-    --bg: #0d1117; --fg: #e6edf3; --dim: #8b949e; --accent: #3ddcae;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0; display: flex; align-items: center; justify-content: center;
-    background: var(--bg); color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
-    text-align: center; padding: 24px;
-  }
-  .box { max-width: 520px; }
-  h1 { font-size: 1.9rem; margin: 0 0 10px; letter-spacing: -0.5px; }
-  p { color: var(--dim); margin: 0 0 22px; line-height: 1.7; }
-  a.go {
-    display: inline-block; padding: 13px 30px; border-radius: 9px;
-    background: var(--accent); color: #04140f;
-    text-decoration: none; font-weight: 600; font-size: 1rem;
-    transition: background .15s;
-  }
-  a.go:hover { background: #4ff0bf; }
-  .sub { margin-top: 18px; font-size: .82rem; color: var(--dim); }
-  .sub a { color: var(--dim); }
-</style>
+<title>Chronospp — scripting language with time travel, native compilation and chmm</title>
+<meta name="description" content="Chronospp (Chronos) is a lightweight scripting language with variable time travel, transactions, classes, modules, AOT and native compilation, and the chmm package manager.">
+<meta name="keywords" content="Chronospp, Chronos, scripting language, time travel, rollback, AOT, native compiler, chmm, package manager, chm.json">
+<link rel="canonical" href="https://polear234.github.io/">
+<link rel="stylesheet" href="/doc/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Chronospp","alternateName":"Chronos","description":"Lightweight scripting language with time travel, transactions, classes, modules, AOT and native compilation","codeRepository":"https://github.com/polear234/chronospp","url":"https://polear234.github.io/","programmingLanguage":"Chronospp","license":"https://github.com/polear234/chronospp/blob/master/LICENSE"}</script>
 </head>
 <body>
-  <div class="box">
-    <h1>Chronospp</h1>
-    <p>正在跳转到下载页…</p>
-    <a class="go" href="https://polear234.github.io/chronospp/">前往下载页</a>
-    <div class="sub">
-      没自动跳转？点上面的按钮。<br>
-      <a href="https://github.com/polear234/chronospp">GitHub 仓库</a>
-    </div>
+<nav class="navbar">
+  <a class="brand" href="/">Chronospp</a>
+  <div class="nav-links"><a href="/doc/">Documentation</a><a href="/doc/guide/">Guide</a><a href="/doc/packages/">Packages</a><a href="/chronospp/">Download</a><a href="https://github.com/polear234/chronospp">GitHub</a></div>
+</nav>
+<main class="landing">
+<section class="hero">
+  <span class="tag">Chronospp</span>
+  <h1>Chronospp Documentation</h1>
+  <p>A lightweight scripting language with variable time travel, transactional rollback, classes, modules, AOT cross-compilation, a native compiler, and the <code>chmm</code> package manager.</p>
+  <div class="hero-actions">
+    <a class="btn primary" href="/doc/">Documentation</a>
+    <a class="btn" href="/chronospp/">Download</a>
+    <a class="btn" href="https://github.com/polear234/chronospp">GitHub</a>
   </div>
-
-  <script>
-    // meta refresh 已经跳了，这里兜一层（有些浏览器禁用了 meta refresh）
-    location.replace('https://polear234.github.io/chronospp/');
-  </script>
+</section>
+<div class="cards">
+  <a class="card" href="/doc/guide/"><h3>Quick start</h3><p>Install, run a script, and learn the language.</p></a>
+  <a class="card" href="/doc/packages/"><h3>Packages &amp; chmm</h3><p>The .chm format, chm.json, dependencies, and the package repository.</p></a>
+  <a class="card" href="/doc/aot/"><h3>AOT compiler</h3><p>Cross-compile native executables with Go and --target.</p></a>
+  <a class="card" href="/doc/cbe/"><h3>Native compiler</h3><p>Compile directly to native code without the Go toolchain.</p></a>
+</div>
+<div class="note">Packages: <a href="https://github.com/polear234/chronospp-packages">chronospp-packages</a> · Documentation: <a href="/doc/">chronospp docs</a> · Downloads: <a href="/chronospp/">releases page</a></div>
+</main>
 </body>
 </html>

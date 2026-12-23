@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLI reference | Chronospp Docs</title>
+<meta name="description" content="Chronospp CLI reference: commands, --target support for build/aot/cbe, package manager commands, environment variables and default English behavior.">
+<meta name="keywords" content="chpp CLI, chpp aot, chpp cbe, target, chmm, CHPP_LANG, CHMM_REPO, commands">
+<link rel="canonical" href="https://polear234.github.io/doc/cli">
+<link rel="stylesheet" href="/doc/assets/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <a class="brand" href="/doc/">Chronospp <span>Docs</span></a>
+  <div class="nav-links">
+    <a href="/doc/guide/">Guide</a>
+    <a href="/doc/packages/">Packages</a>
+    <a href="/doc/aot/">AOT</a>
+    <a href="/doc/cbe/">Native</a>
+    <a href="/chronospp/">Download</a>
+    <a href="https://github.com/polear234/chronospp">GitHub</a>
+    <div class="search-box"><input id="doc-search" type="search" placeholder="Search docs..." autocomplete="off"><div id="search-results"></div></div>
+  </div>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+<h4>Getting started</h4>
+<a href="/doc/" class="">Introduction</a>
+<a href="/doc/guide/" class="">Quick start</a>
+<h4>Language</h4>
+<a href="/doc/guide/#language">Language basics</a>
+<a href="/doc/packages/" class="">Modules &amp; packages</a>
+<h4>Compilers</h4>
+<a href="/doc/aot/" class="">AOT compiler</a>
+<a href="/doc/cbe/" class="">Native compiler</a>
+<h4>Reference</h4>
+<a href="/doc/cli/" class="active">CLI reference</a>
+<a href="/doc/changelog/" class="">Changelog</a>
+<h4>Links</h4>
+<a href="/chronospp/">Download</a>
+<a href="https://github.com/polear234/chronospp">GitHub repository</a>
+<a href="https://github.com/polear234/chronospp-packages">Package repository</a>
+  </aside>
+  <main class="content">
+<h1>CLI reference</h1>
+<h2>Language</h2>
+<p><code>chpp</code> and <code>chmm</code> default to English. For <code>chpp</code>, set <code>CHPP_LANG=zh</code> to select Chinese interface text. System locale variables do not change the default.</p>
+<h2>Common commands</h2>
+<pre><code>chpp                         # interactive REPL
+chpp run file.chpp           # run a script
+chpp build file.chpp -o app  # bundle/compile per build pipeline
+chpp aot file.chpp -o app    # AOT compiler (Go)
+chpp cbe file.chpp -o app    # native compiler
+chpp help
+chpp version</code></pre>
+<h2>Target selection</h2>
+<table>
+<tr><th>Command</th><th>--target support</th></tr>
+<tr><td><code>chpp build</code></td><td>Cross-target bundle selection (<code>--target &lt;os&gt; [arch]</code>).</td></tr>
+<tr><td><code>chpp aot</code></td><td>Cross-compiles via Go (<code>GOOS/GOARCH</code>). Supports linux/windows/darwin/android and amd64/arm64/386.</td></tr>
+<tr><td><code>chpp cbe</code></td><td>Host target only. Unsupported target returns exit code 2 with guidance to use <code>chpp aot</code>.</td></tr>
+</table>
+<h2>Package commands</h2>
+<pre><code>chmm --install &lt;name|URL|.chm&gt;
+chmm --remove &lt;name&gt;
+chmm --update [name]
+chmm --list
+chmm --search [keyword]
+chmm --info &lt;name&gt;</code></pre>
+<p><code>chpp install/uninstall/packages/search/info/freeze/pack</code> are kept as compatible aliases; the new package format uses <code>chm.json</code> with <code>name</code> and <code>import</code>.</p>
+<h2>Environment variables</h2>
+<table>
+<tr><th>Variable</th><th>Used by</th><th>Purpose</th></tr>
+<tr><td><code>CHPP_LANG</code></td><td>chpp</td><td><code>zh</code> selects Chinese; default English.</td></tr>
+<tr><td><code>CHPP_GO</code></td><td>chpp aot</td><td>Go toolchain path.</td></tr>
+<tr><td><code>CHMM_PACKAGES_DIR</code></td><td>chmm</td><td>Override install directory (default <code>~/.chronos/packages</code>).</td></tr>
+<tr><td><code>CHMM_REPO</code></td><td>chmm</td><td>Override package repository, e.g. <code>owner/repo</code>.</td></tr>
+<tr><td><code>CHMM_GITHUB_API</code></td><td>chmm</td><td>Override GitHub API base URL.</td></tr>
+</table>
+    <footer>Chronospp is an open-source scripting language. <a href="https://github.com/polear234/chronospp">Source on GitHub</a> · <a href="/doc/sitemap.xml">Sitemap</a></footer>
+  </main>
+</div>
+<script src="/doc/assets/search.js"></script>
+</body>
+</html>

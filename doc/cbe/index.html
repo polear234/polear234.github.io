@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Native compiler | Chronospp Docs</title>
+<meta name="description" content="Use chpp cbe to compile Chronospp to a native executable without a Go toolchain. Target support and language coverage.">
+<meta name="keywords" content="chpp cbe, native compiler, TinyCC, C backend, target, Windows, no Go toolchain, backend">
+<link rel="canonical" href="https://polear234.github.io/doc/cbe">
+<link rel="stylesheet" href="/doc/assets/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <a class="brand" href="/doc/">Chronospp <span>Docs</span></a>
+  <div class="nav-links">
+    <a href="/doc/guide/">Guide</a>
+    <a href="/doc/packages/">Packages</a>
+    <a href="/doc/aot/">AOT</a>
+    <a href="/doc/cbe/">Native</a>
+    <a href="/chronospp/">Download</a>
+    <a href="https://github.com/polear234/chronospp">GitHub</a>
+    <div class="search-box"><input id="doc-search" type="search" placeholder="Search docs..." autocomplete="off"><div id="search-results"></div></div>
+  </div>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+<h4>Getting started</h4>
+<a href="/doc/" class="">Introduction</a>
+<a href="/doc/guide/" class="">Quick start</a>
+<h4>Language</h4>
+<a href="/doc/guide/#language">Language basics</a>
+<a href="/doc/packages/" class="">Modules &amp; packages</a>
+<h4>Compilers</h4>
+<a href="/doc/aot/" class="">AOT compiler</a>
+<a href="/doc/cbe/" class="active">Native compiler</a>
+<h4>Reference</h4>
+<a href="/doc/cli/" class="">CLI reference</a>
+<a href="/doc/changelog/" class="">Changelog</a>
+<h4>Links</h4>
+<a href="/chronospp/">Download</a>
+<a href="https://github.com/polear234/chronospp">GitHub repository</a>
+<a href="https://github.com/polear234/chronospp-packages">Package repository</a>
+  </aside>
+  <main class="content">
+<h1>Native compiler</h1>
+<p><code>chpp cbe</code> compiles Chronospp directly to a native executable through a self-developed typed IR, code generator, and runtime. On Windows the compiler is bundled, so no Go toolchain or external C compiler is required at runtime for generated programs.</p>
+<h2>Usage</h2>
+<pre><code>chpp cbe hello.chpp -o hello
+chpp cbe hello.chpp --emit-c hello.c
+chpp cbe hello.chpp --emit-c-only hello.c</code></pre>
+<h2>Options</h2>
+<table>
+<tr><th>Option</th><th>Description</th></tr>
+<tr><td><code>-o, --output &lt;file&gt;</code></td><td>Output executable path.</td></tr>
+<tr><td><code>--emit-c &lt;file&gt;</code></td><td>Also write the generated C source.</td></tr>
+<tr><td><code>--emit-c-only &lt;file&gt;</code></td><td>Only generate C source without compiling.</td></tr>
+<tr><td><code>--cc &lt;path&gt;</code></td><td>Use a specific C compiler.</td></tr>
+<tr><td><code>--target, -t &lt;os&gt; [arch]</code></td><td>Target platform. The native compiler supports only the current host target (for example <code>windows/amd64</code>). Use <code>chpp aot</code> for cross-target builds.</td></tr>
+</table>
+<h2>Status</h2>
+<p>The native compiler implements the core language, closures, classes and inheritance, interfaces, generics, exceptions, transactions, modules (built-in and third-party packages), stream/test/assert, collections, math/time/input built-ins, function <code>else</code> branches, and range objects. Known gaps include struct, interface inheritance, slice assignment, implicit variable creation, traveller/time-travel, and start/close concurrency.</p>
+<p>See <a href="https://github.com/polear234/chronospp/blob/master/docs/BACKEND.md">docs/BACKEND.md</a> for the complete support matrix and known gaps.</p>
+<div class="note">Build output reports <code>Compilation complete</code>. Generated executables require neither the chpp interpreter nor a Go toolchain at runtime.</div>
+    <footer>Chronospp is an open-source scripting language. <a href="https://github.com/polear234/chronospp">Source on GitHub</a> · <a href="/doc/sitemap.xml">Sitemap</a></footer>
+  </main>
+</div>
+<script src="/doc/assets/search.js"></script>
+</body>
+</html>

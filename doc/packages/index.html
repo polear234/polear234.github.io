@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modules & packages | Chronospp Docs</title>
+<meta name="description" content="Use chmm to install, update, and remove Chronospp packages. Learn the .chm format, chm.json fields, dependencies, and package repository.">
+<meta name="keywords" content="Chronospp packages, chmm, pip, .chm, chm.json, name, import, chronospp-packages, dependencies, install, remove, update">
+<link rel="canonical" href="https://polear234.github.io/doc/packages">
+<link rel="stylesheet" href="/doc/assets/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <a class="brand" href="/doc/">Chronospp <span>Docs</span></a>
+  <div class="nav-links">
+    <a href="/doc/guide/">Guide</a>
+    <a href="/doc/packages/">Packages</a>
+    <a href="/doc/aot/">AOT</a>
+    <a href="/doc/cbe/">Native</a>
+    <a href="/chronospp/">Download</a>
+    <a href="https://github.com/polear234/chronospp">GitHub</a>
+    <div class="search-box"><input id="doc-search" type="search" placeholder="Search docs..." autocomplete="off"><div id="search-results"></div></div>
+  </div>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+<h4>Getting started</h4>
+<a href="/doc/" class="">Introduction</a>
+<a href="/doc/guide/" class="">Quick start</a>
+<h4>Language</h4>
+<a href="/doc/guide/#language">Language basics</a>
+<a href="/doc/packages/" class="active">Modules &amp; packages</a>
+<h4>Compilers</h4>
+<a href="/doc/aot/" class="">AOT compiler</a>
+<a href="/doc/cbe/" class="">Native compiler</a>
+<h4>Reference</h4>
+<a href="/doc/cli/" class="">CLI reference</a>
+<a href="/doc/changelog/" class="">Changelog</a>
+<h4>Links</h4>
+<a href="/chronospp/">Download</a>
+<a href="https://github.com/polear234/chronospp">GitHub repository</a>
+<a href="https://github.com/polear234/chronospp-packages">Package repository</a>
+  </aside>
+  <main class="content">
+<h1>Modules &amp; packages</h1>
+<p>Packages are distributed as <code>.chm</code> archives and managed with <code>chmm</code> (or the compatible <code>chpp install/uninstall/packages</code> commands).</p>
+<h2>Using chmm</h2>
+<pre><code>chmm --install string
+chmm --install https://example.com/example.chm
+chmm --list
+chmm --info string
+chmm --update string
+chmm --update            # update all installed packages
+chmm --remove string
+chmm --search json</code></pre>
+<p>The subcommands <code>chmm install/remove/update/list/search/info</code> are also accepted.</p>
+<h2>Package repositories</h2>
+<p>The default repository is <a href="https://github.com/polear234/chronospp-packages">polear234/chronospp-packages</a>. It contains:</p>
+<table><tr><th>Package</th><th>import name</th><th>Description</th></tr>
+<tr><td>json</td><td>json</td><td>JSON parse/stringify (built-in modules take precedence on import)</td></tr>
+<tr><td>string</td><td>string</td><td>String utilities: case, padding, search, replace, formatting</td></tr>
+<tr><td>http</td><td>http</td><td>HTTP requests via curl/wget</td></tr></table>
+<p>Override the repository with <code>CHMM_REPO=owner/repo</code>; override the install directory with <code>CHMM_PACKAGES_DIR</code>.</p>
+<h2>The .chm package format</h2>
+<p>A <code>.chm</code> file is a <code>tar.gz</code> archive. Its root <strong>must</strong> contain <code>chm.json</code> plus the module files. Packages without <code>chm.json</code> fail to install.</p>
+<pre><code>example.chm
+├── chm.json
+└── index.chpp   (or the file named by "main")</code></pre>
+<h3>chm.json</h3>
+<table>
+<tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+<tr><td><code>name</code></td><td>yes</td><td>Package name used by <code>--remove</code>, <code>--update</code>, and repository indexing.</td></tr>
+<tr><td><code>import</code></td><td>yes</td><td>Module name used by <code>import "&lt;import&gt;"</code>. Also the install directory under <code>~/.chronos/packages/</code>.</td></tr>
+<tr><td><code>version</code></td><td>yes (defaults to 0.0.0)</td><td>Version string used by <code>--update</code> and version constraints.</td></tr>
+<tr><td><code>main</code></td><td>recommended</td><td>Entry file. If omitted, index.chpp / index.chr / index.px is tried.</td></tr>
+<tr><td><code>requires</code></td><td>no</td><td>Dependencies: package name to version constraint (for example <code>"dep": "&gt;=1.0.0"</code>).</td></tr>
+</table>
+<pre><code>{
+  "name": "example",
+  "import": "example",
+  "version": "1.0.0",
+  "description": "Example package",
+  "author": "You",
+  "main": "index.chpp",
+  "requires": {}
+}</code></pre>
+<h3>Validation and safety</h3>
+<ul>
+<li>Missing or invalid <code>chm.json</code>, missing <code>name</code>/<code>import</code>, missing <code>main</code>, duplicate paths, symlinks, or archive path traversal reject the package before installation.</li>
+<li>Dependencies are installed from the repository first; circular dependencies are rejected.</li>
+<li>Installing under an already-used <code>import</code> name by a different package is rejected.</li>
+<li>Installed files are placed in <code>~/.chronos/packages/&lt;import&gt;</code>; metadata is kept in <code>~/.chronos/packages/.chmm-registry.json</code>.</li>
+</ul>
+<h2>Adapters for all backends</h2>
+<p>The interpreter, AOT compiler, and native compiler resolve third-party packages from <code>~/.chronos/packages/&lt;import&gt;</code> and read <code>chm.json</code> (legacy <code>manifest.json</code> is still accepted for already-installed packages). Built-in module names take precedence over packages with the same name.</p>
+<h2>Publishing packages</h2>
+<pre><code># packages/example/src/chm.json + index.chpp
+chpp pack packages/example/src -o packages/example/example.chm</code></pre>
+<p>Then commit the <code>.chm</code> and update <code>index.json</code> in the package repository.</p>
+    <footer>Chronospp is an open-source scripting language. <a href="https://github.com/polear234/chronospp">Source on GitHub</a> · <a href="/doc/sitemap.xml">Sitemap</a></footer>
+  </main>
+</div>
+<script src="/doc/assets/search.js"></script>
+</body>
+</html>
