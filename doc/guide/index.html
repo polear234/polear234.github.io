@@ -72,6 +72,13 @@ let old = n++        // old = 1, n = 2
 let now = ++n        // now = 3, n = 3
 let arr = [10]
 let first = arr[0]++ // first = 10, arr[0] = 11</code></pre>
+<h3>Assignment expressions</h3>
+<p>Assignments can be used as expressions and return the new value. Both simple and compound assignments evaluate the right-hand side first, then the target object and index once each. This order is aligned across the interpreter, AOT compiler, and native compiler.</p>
+<pre><code>let x = 1
+let a = (x = 5)          // a = 5, x = 5
+let arr = [10]
+let b = (arr[0] += 2)    // b = 12, arr[0] = 12
+let c = (x = (x += 3))   // c = 8, x = 8</code></pre>
 <h3>Functions and closures</h3>
 <pre><code>fn add(a, b) { return a + b }
 let double = fn(x) { return x * 2 }
