@@ -65,6 +65,13 @@ for n in nums {
     if n &gt; 1 { print(n) }
 }
 while x &lt; 3 { x = x + 1 }</code></pre>
+<h3>Increment and decrement</h3>
+<p><code>x++</code> and <code>x--</code> as expressions return the old value; <code>++x</code> and <code>--x</code> return the new value. Targets are variables, array/hash indexes, and instance properties (not <code>super</code> properties). As a whole statement, <code>x++</code>/<code>x--</code> keep the original statement sugar (result is the new value).</p>
+<pre><code>let n = 1
+let old = n++        // old = 1, n = 2
+let now = ++n        // now = 3, n = 3
+let arr = [10]
+let first = arr[0]++ // first = 10, arr[0] = 11</code></pre>
 <h3>Functions and closures</h3>
 <pre><code>fn add(a, b) { return a + b }
 let double = fn(x) { return x * 2 }
