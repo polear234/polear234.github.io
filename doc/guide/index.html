@@ -83,6 +83,11 @@ let c = (x = (x += 3))   // c = 8, x = 8</code></pre>
 <pre><code>fn add(a, b) { return a + b }
 let double = fn(x) { return x * 2 }
 print(add(1, 2), double(4))</code></pre>
+<h3>Function overloading</h3>
+<p>Named functions with at least one typed parameter register an overload in the current environment. Calls dispatch by exact signature, then implicit conversion, then <code>any</code> parameters, and finally fall back to the ordinary binding. Overload tables are per environment (top-level, function calls, loop iterations, and catch blocks); nested functions, closures, and methods have their own tables.</p>
+<pre><code>int add(int a, int b) { return a + b }
+float add(float a, float b) { return a - 0.5 }
+print(add(2, 3), add(2.5, 3.5), add(1, 2.5))</code></pre>
 <h3>Classes and errors</h3>
 <pre><code>class Box {
     v = 1

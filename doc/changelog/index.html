@@ -46,6 +46,7 @@
 <p>Release notes and changelog entries are published on GitHub Releases. The full changelog lives in <a href="https://github.com/polear234/chronospp/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</p>
 <h2>Recent highlights</h2>
 <ul>
+<li><strong>Typed function overloading</strong> — named functions with typed parameters overload by exact signature, implicit conversion, <code>any</code>, and ordinary-binding fallback; per-environment overload tables in the interpreter, AOT compiler, and native compiler.</li>
 <li><strong>Assignment expressions and evaluation order</strong> — assignments (including compound assignments) return the new value; the RHS is evaluated first, then the target object and index once each; aligned across the interpreter, AOT compiler, and native compiler.</li>
 <li><strong>Expression ++/--</strong> — postfix returns the old value, prefix returns the new value; statement-level sugar preserved; aligned across the interpreter, AOT compiler, and native compiler.</li>
 <li><strong>chmm package manager</strong> — pip-like install/remove/update from <code>chronospp-packages</code> or a URL; strict <code>chm.json</code> packages; dependency installation; <code>string</code>/<code>json</code>/<code>http</code> packages.</li>
