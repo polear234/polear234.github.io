@@ -88,6 +88,12 @@ print(add(1, 2), double(4))</code></pre>
 <pre><code>int add(int a, int b) { return a + b }
 float add(float a, float b) { return a - 0.5 }
 print(add(2, 3), add(2.5, 3.5), add(1, 2.5))</code></pre>
+<h3>Big integers and big floats</h3>
+<p><code>big int</code> (also <code>big big int</code>, <code>long</code>, <code>long long</code>) provides arbitrary-precision decimal integers, and <code>big float</code> (also <code>long double</code>) provides 256-bit binary floating point. Integer literals beyond <code>int64</code> become big integers automatically. Arithmetic, comparisons, conversions, formatting, and typed declarations are aligned across the interpreter, AOT compiler, and native compiler.</p>
+<pre><code>let big int n = 123456789012345678901234567890
+let big float f = "3.14159265358979323846264338327950288"
+print(n / 3, f * 2, n % 7)</code></pre>
+<p>Native executables link the embedded MIT-licensed libbf support code for <code>big float</code>; <code>chpp cbe --emit-c</code> writes the support C sources next to the generated C so the output can be rebuilt independently.</p>
 <h3>Classes and errors</h3>
 <pre><code>class Box {
     v = 1
