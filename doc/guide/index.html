@@ -94,6 +94,18 @@ print(add(2, 3), add(2.5, 3.5), add(1, 2.5))</code></pre>
 let big float f = "3.14159265358979323846264338327950288"
 print(n / 3, f * 2, n % 7)</code></pre>
 <p>Native executables link the embedded MIT-licensed libbf support code for <code>big float</code>; <code>chpp cbe --emit-c</code> writes the support C sources next to the generated C so the output can be rebuilt independently.</p>
+<h3>Interfaces and multiple inheritance</h3>
+<p>Interfaces declare method names, and classes implement them with <code>implements</code>. An interface can extend one or more parent interfaces with comma-separated names. Parent interfaces are evaluated left to right and checked immediately; the method set merges each parent's methods in order, followed by the interface's own methods.</p>
+<pre><code>interface Readable { fn read() }
+interface Writable { fn write() }
+interface ReadWrite extends Readable, Writable { fn flush() }
+class Buffer implements ReadWrite {
+    fn read() { return "data" }
+    fn write() { return "ok" }
+    fn flush() { return "flushed" }
+}
+let b = new Buffer()
+print(b.read(), b.write(), b.flush())</code></pre>
 <h3>Classes and errors</h3>
 <pre><code>class Box {
     v = 1
